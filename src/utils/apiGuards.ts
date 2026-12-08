@@ -95,7 +95,12 @@ export function asFarmerListPayload(value: unknown): {
   previous: string | null;
 } | null {
   if (!isRecord(value)) return null;
-  const rows = Array.isArray(value.data) ? value.data : [];
+  // Prefer `data` (owner API); fall back to DRF `results` if present.
+  const rows = Array.isArray(value.data)
+    ? value.data
+    : Array.isArray(value.results)
+      ? value.results
+      : [];
   const data = rows.map(asFarmer).filter((f): f is Farmer => f != null);
   return {
     data,
