@@ -1,22 +1,12 @@
-/** Shared Django API base (defaults to hosted Railway backend). */
-
-const DEFAULT_API_BASE = 'https://cropeye-mobilebackend-production.up.railway.app';
+/** Django API base. Hosted Railway is reached via same-origin /api (Vite/Vercel proxy). */
 
 export function getApiBase(): string {
   const raw = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() || '';
-  let base = raw.replace(/\/$/, '') || DEFAULT_API_BASE;
+  const cleaned = raw.replace(/\/$/, '');
 
-  try {
-    const u = new URL(base);
-    const host = u.hostname;
-    if (host === '127.0.0.1' || host === 'localhost') {
-      u.protocol = 'http:';
-      if (u.port === '8000' || u.port === '') u.port = '8001';
-      base = u.origin;
-    }
-  } catch {
-    base = DEFAULT_API_BASE;
+  if (/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(cleaned)) {
+    return cleaned;
   }
 
-  return base;
+  return '';
 }
