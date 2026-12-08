@@ -24,21 +24,22 @@ function toApiAt(localValue: string): string | undefined {
 
 function asRecipients(raw: unknown): FcmRecipient[] {
   if (!Array.isArray(raw)) return [];
-  return raw
-    .map((row) => {
-      if (!row || typeof row !== 'object') return null;
-      const r = row as Record<string, unknown>;
-      const id = Number(r.id);
-      if (!Number.isFinite(id)) return null;
-      return {
-        id,
-        name: String(r.name || `Farmer ${id}`),
-        phone: String(r.phone || ''),
-        status: r.status ? String(r.status) : undefined,
-        error: r.error ? String(r.error) : undefined,
-      };
-    })
-    .filter((x): x is FcmRecipient => x !== null);
+  const out: FcmRecipient[] = [];
+  for (const row of raw) {
+    if (!row || typeof row !== 'object') continue;
+    const r = row as Record<string, unknown>;
+    const id = Number(r.id);
+    if (!Number.isFinite(id)) continue;
+    const item: FcmRecipient = {
+      id,
+      name: String(r.name || `Farmer ${id}`),
+      phone: String(r.phone || ''),
+    };
+    if (r.status) item.status = String(r.status);
+    if (r.error) item.error = String(r.error);
+    out.push(item);
+  }
+  return out;
 }
 
 function parseSendResult(raw: unknown): FcmSendResult | null {
